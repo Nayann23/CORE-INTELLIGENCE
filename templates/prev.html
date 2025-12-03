@@ -1,0 +1,569 @@
+<!-- Save as templates/index.html -->
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Core Intelligence</title>
+
+  <!-- Fonts: Poppins (Headings) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            background: '#050505',
+            surface: '#0A0A0A',
+            surfaceHighlight: '#121212',
+            border: '#27272a',
+            accent: '#06b6d4', // Cyan 500
+            accentGlow: 'rgba(6, 182, 212, 0.15)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.3s ease-out',
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            slideUp: { '0%': { transform: 'translateY(10px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    /* Base Styles */
+    body {
+      background-color: var(--background);
+      color: #e4e4e7; /* Zinc 200 */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Glass Utilities */
+    .glass-panel {
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .glass-input {
+      background: rgba(18, 18, 18, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      background: rgba(18, 18, 18, 0.9);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accentGlow);
+    }
+
+    /* Markdown/Content Styling */
+    .ai-content { font-size: 0.95rem; line-height: 1.7; }
+    .ai-content p { margin-bottom: 0.75em; }
+    .ai-content p:last-child { margin-bottom: 0; }
+    .ai-content strong { color: white; font-weight: 600; }
+    .ai-content code {
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.85em;
+      background: rgba(255,255,255,0.1);
+      padding: 0.1em 0.3em;
+      border-radius: 4px;
+      color: #a5f3fc;
+    }
+    .ai-content pre {
+      background: #111;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid #27272a;
+      margin: 0.5em 0;
+    }
+    .ai-content pre code { background: transparent; padding: 0; color: #e4e4e7; }
+    .ai-content ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 0.75em; }
+
+    /* Cursor typing effect */
+    .typing-cursor::after {
+      content: '▋';
+      display: inline-block;
+      color: var(--accent);
+      animation: blink 1s step-start infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+
+<body class="h-screen flex overflow-hidden bg-background text-zinc-300 selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-black/80 z-40 hidden backdrop-blur-sm transition-opacity"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-surface transform -translate-x-full lg:translate-x-0 lg:static lg:flex flex-col border-r border-border transition-transform duration-300 ease-in-out">
+    
+    <!-- Logo Area -->
+    <div class="h-16 flex items-center px-6 border-b border-border/50">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 mr-3">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <span class="font-display font-bold text-lg text-white tracking-tight">Core Intelligence</span>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-4">
+      <button id="new-chat-btn" class="w-full flex items-center justify-center gap-2 bg-white text-black hover:bg-zinc-200 font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        New Chat
+      </button>
+    </div>
+
+    <!-- History List -->
+    <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+      <div class="px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2 mt-2">Recent</div>
+      <div id="history-list" class="space-y-1">
+        <!-- History Items Injected JS -->
+      </div>
+    </div>
+
+    <!-- User Profile Footer -->
+    <div class="p-4 border-t border-border/50 bg-surfaceHighlight/50">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-xs font-bold text-white">U</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium text-white truncate">User Account</div>
+          <div class="text-xs text-zinc-500 truncate">Pro Plan</div>
+        </div>
+        <button id="clear-history" class="text-zinc-500 hover:text-red-400 transition-colors" title="Clear History">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col relative min-w-0">
+    
+    <!-- Header -->
+    <header class="h-16 flex items-center justify-between px-4 lg:px-8 border-b border-border/50 bg-background/80 backdrop-blur-md sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="lg:hidden p-2 text-zinc-400 hover:text-white">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2 text-sm">
+          <span class="text-zinc-400">Model:</span>
+          <button class="flex items-center gap-1 text-white font-medium hover:text-cyan-400 transition-colors">
+            Core-v4 Turbo
+            <svg class="w-3 h-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <!-- Status Indicator -->
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs text-zinc-500 font-medium">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Area -->
+    <div id="chat-container" class="flex-1 overflow-y-auto p-4 lg:p-8 scroll-smooth">
+      <div class="max-w-3xl mx-auto space-y-6 pb-4">
+        
+        <!-- Welcome View (Shown when empty) -->
+        <div id="welcome-screen" class="flex flex-col items-center justify-center min-h-[60vh] text-center animate-fade-in">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 flex items-center justify-center mb-6 border border-cyan-500/20 shadow-[0_0_30px_rgba(6,182,212,0.15)]">
+            <svg class="w-8 h-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </div>
+          <h1 class="font-display text-3xl font-bold text-white mb-2">How can I help you?</h1>
+          <p class="text-zinc-500 max-w-md mb-8">Utilize advanced domain knowledge for engineering, code analysis, and creative problem solving.</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
+            <button class="suggestion-btn text-left p-4 rounded-xl border border-border bg-surfaceHighlight/30 hover:bg-surfaceHighlight hover:border-zinc-600 transition-all group">
+              <div class="font-medium text-zinc-200 text-sm mb-1 group-hover:text-cyan-400">Explain Transformer Architecture</div>
+              <div class="text-xs text-zinc-500">In simple terms for beginners</div>
+            </button>
+            <button class="suggestion-btn text-left p-4 rounded-xl border border-border bg-surfaceHighlight/30 hover:bg-surfaceHighlight hover:border-zinc-600 transition-all group">
+              <div class="font-medium text-zinc-200 text-sm mb-1 group-hover:text-cyan-400">Debug Python Code</div>
+              <div class="text-xs text-zinc-500">Find errors in this function...</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="messages" class="flex flex-col gap-6 hidden">
+          <!-- JS injects messages here -->
+        </div>
+
+        <!-- Invisible spacer for scrolling -->
+        <div id="bottom-spacer" class="h-4"></div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="w-full bg-background border-t border-border/50 p-4 lg:pb-8">
+      <div class="max-w-3xl mx-auto relative">
+        <!-- Floating Stop Button -->
+        <div id="stop-container" class="absolute -top-12 left-1/2 transform -translate-x-1/2 hidden">
+          <button id="stop-btn" class="flex items-center gap-2 bg-surface border border-zinc-700 text-zinc-300 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg hover:bg-zinc-800 transition-colors">
+            <div class="w-2 h-2 bg-red-500 rounded-sm"></div> Stop Generating
+          </button>
+        </div>
+
+        <div class="glass-input rounded-2xl p-2 flex flex-col gap-2 relative">
+          <textarea 
+            id="prompt-input" 
+            rows="1" 
+            placeholder="Ask anything..." 
+            class="w-full bg-transparent border-none text-zinc-100 placeholder-zinc-500 focus:ring-0 resize-none max-h-48 py-3 px-3 scrollbar-hide"
+            style="min-height: 48px;"
+          ></textarea>
+          
+          <div class="flex justify-between items-center px-2 pb-1">
+            <div class="flex items-center gap-2">
+              <button class="p-2 text-zinc-500 hover:text-zinc-300 hover:bg-white/5 rounded-lg transition-colors" title="Attach">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+              </button>
+            </div>
+            <button id="send-btn" disabled class="bg-zinc-800 text-zinc-500 p-2 rounded-lg transition-all duration-200 disabled:cursor-not-allowed enabled:bg-cyan-600 enabled:text-white enabled:hover:bg-cyan-500 enabled:shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+              <svg class="w-5 h-5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="text-center mt-3">
+          <p class="text-[10px] text-zinc-600">Core Intelligence may produce inaccurate information. Check important facts.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    /* --- LOGIC & INTERACTIVITY --- */
+    
+    // Elements
+    const els = {
+      prompt: document.getElementById('prompt-input'),
+      send: document.getElementById('send-btn'),
+      stopBtn: document.getElementById('stop-btn'),
+      stopContainer: document.getElementById('stop-container'),
+      msgs: document.getElementById('messages'),
+      welcome: document.getElementById('welcome-screen'),
+      historyList: document.getElementById('history-list'),
+      container: document.getElementById('chat-container'),
+      mobileBtn: document.getElementById('mobile-menu-btn'),
+      mobileOverlay: document.getElementById('mobile-overlay'),
+      sidebar: document.getElementById('sidebar'),
+      newChat: document.getElementById('new-chat-btn'),
+      clearHistory: document.getElementById('clear-history')
+    };
+
+    // State
+    let history = JSON.parse(localStorage.getItem('ci_history_v3') || '[]');
+    let abortController = null;
+    let currentSession = [];
+
+    // Markdown Parser (Simple)
+    const parseMarkdown = (text) => {
+      let html = text
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") // sanitize
+        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') // code blocks
+        .replace(/`([^`]+)`/g, '<code>$1</code>') // inline code
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // bold
+        .replace(/\n/g, '<br>'); // line breaks
+      return html;
+    };
+
+    // Auto-resize Textarea
+    els.prompt.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+      if(this.value.trim().length > 0) {
+        els.send.disabled = false;
+        els.send.classList.add('enabled:bg-cyan-600');
+      } else {
+        els.send.disabled = true;
+      }
+    });
+
+    // Enter to Send
+    els.prompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        triggerSend();
+      }
+    });
+
+    // Send Logic
+    els.send.addEventListener('click', triggerSend);
+    
+    function triggerSend() {
+      const txt = els.prompt.value.trim();
+      if(!txt) return;
+      
+      // UI Reset
+      els.prompt.value = '';
+      els.prompt.style.height = 'auto';
+      els.send.disabled = true;
+      els.welcome.classList.add('hidden');
+      els.msgs.classList.remove('hidden');
+
+      // Add User Message
+      appendMessage('user', txt);
+      
+      // Prepare Assistant Message
+      const aiMsgId = appendMessage('assistant', ''); // creates placeholder
+      streamResponse(txt, aiMsgId);
+    }
+
+    // Append Message to UI
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = `flex gap-4 w-full animate-slide-up ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+      
+      const isUser = role === 'user';
+      
+      // Avatar
+      const avatar = isUser 
+        ? `<div class="w-8 h-8 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center text-xs text-white order-2">U</div>`
+        : `<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex-shrink-0 flex items-center justify-center shadow-lg shadow-cyan-500/20 order-1"><svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div>`;
+
+      // Bubble
+      const bubbleClass = isUser
+        ? `bg-zinc-800 text-zinc-100 rounded-2xl rounded-tr-sm py-3 px-4 max-w-[85%] order-1 border border-zinc-700`
+        : `glass-panel text-zinc-200 rounded-2xl rounded-tl-sm py-3 px-5 max-w-[90%] order-2 w-full`;
+
+      const contentHtml = isUser ? text : `<div class="ai-content typing-cursor min-h-[24px]">${parseMarkdown(text)}</div>`;
+
+      div.innerHTML = `
+        ${avatar}
+        <div class="${bubbleClass}">
+          ${contentHtml}
+          ${!isUser ? `<div class="mt-2 flex items-center justify-end gap-2 opacity-0 hover:opacity-100 transition-opacity">
+            <button onclick="copyToClipboard(this)" class="text-xs text-zinc-500 hover:text-white flex items-center gap-1 transition-colors"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>Copy</button>
+          </div>` : ''}
+        </div>
+      `;
+
+      els.msgs.appendChild(div);
+      scrollToBottom();
+      
+      currentSession.push({ role, text });
+      
+      // Return the content div for streaming updates
+      if (!isUser) return div.querySelector('.ai-content');
+    }
+
+    // Streaming Logic
+    async function streamResponse(query, outputElement) {
+      els.stopContainer.classList.remove('hidden');
+      abortController = new AbortController();
+      let fullText = '';
+      
+      // Clean up cursor on error or finish
+      const finish = () => {
+        outputElement.classList.remove('typing-cursor');
+        els.stopContainer.classList.add('hidden');
+        saveSession(query, fullText);
+      };
+
+      try {
+        const response = await fetch('/stream_query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q: query, top_k: 5 }),
+          signal: abortController.signal
+        });
+
+        if (!response.ok) throw new Error('Network response was not ok');
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          fullText += chunk;
+          outputElement.innerHTML = parseMarkdown(fullText);
+          scrollToBottom();
+        }
+        finish();
+
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          fullText += " [Stopped]";
+          outputElement.innerHTML = parseMarkdown(fullText);
+        } else {
+          // Fallback simulation if backend fails (for demo purposes)
+          simulateTypewriter(outputElement, "I'm unable to connect to the Core Intelligence backend right now. Ensure the server is running at `/stream_query`.\n\nHere is a simulated response to: **" + query + "**", () => {
+              fullText = outputElement.innerText; // capture simulated text
+              finish();
+          });
+          return;
+        }
+        finish();
+      }
+    }
+
+    // Simulated Typewriter (Fallback)
+    function simulateTypewriter(el, text, cb) {
+      let i = 0;
+      const speed = 15;
+      const interval = setInterval(() => {
+        el.innerHTML = parseMarkdown(text.substring(0, i));
+        scrollToBottom();
+        i++;
+        if (i > text.length) {
+          clearInterval(interval);
+          if(cb) cb();
+        }
+      }, speed);
+      
+      els.stopBtn.onclick = () => {
+        clearInterval(interval);
+        el.classList.remove('typing-cursor');
+        els.stopContainer.classList.add('hidden');
+      };
+    }
+
+    // Stop Button
+    els.stopBtn.addEventListener('click', () => {
+      if(abortController) abortController.abort();
+    });
+
+    // History & Storage
+    function saveSession(q, a) {
+      const summary = q.length > 40 ? q.substring(0, 40) + '...' : q;
+      history.unshift({ title: summary, date: new Date().toISOString(), chat: currentSession });
+      if(history.length > 50) history.pop();
+      localStorage.setItem('ci_history_v3', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      els.historyList.innerHTML = '';
+      history.forEach((item, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'px-3 py-2 text-sm text-zinc-400 hover:text-white hover:bg-white/5 rounded-lg cursor-pointer truncate transition-colors';
+        btn.textContent = item.title;
+        btn.onclick = () => loadSession(idx);
+        els.historyList.appendChild(btn);
+      });
+    }
+
+    function loadSession(idx) {
+      const session = history[idx];
+      currentSession = [...session.chat]; // copy
+      
+      els.welcome.classList.add('hidden');
+      els.msgs.classList.remove('hidden');
+      els.msgs.innerHTML = ''; // clear current view
+      
+      // Re-render bubbles
+      session.chat.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `flex gap-4 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`;
+        
+        const isUser = msg.role === 'user';
+        const avatar = isUser 
+          ? `<div class="w-8 h-8 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center text-xs text-white order-2">U</div>`
+          : `<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex-shrink-0 flex items-center justify-center shadow-lg shadow-cyan-500/20 order-1"><svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div>`;
+        const bubbleClass = isUser
+          ? `bg-zinc-800 text-zinc-100 rounded-2xl rounded-tr-sm py-3 px-4 max-w-[85%] order-1 border border-zinc-700`
+          : `glass-panel text-zinc-200 rounded-2xl rounded-tl-sm py-3 px-5 max-w-[90%] order-2 w-full`;
+        
+        div.innerHTML = `${avatar}<div class="${bubbleClass}"><div class="ai-content">${parseMarkdown(msg.text)}</div></div>`;
+        els.msgs.appendChild(div);
+      });
+      
+      if(window.innerWidth < 1024) toggleMobileMenu(); // close menu
+      scrollToBottom();
+    }
+
+    // New Chat
+    els.newChat.addEventListener('click', () => {
+      currentSession = [];
+      els.msgs.innerHTML = '';
+      els.msgs.classList.add('hidden');
+      els.welcome.classList.remove('hidden');
+      if(window.innerWidth < 1024) toggleMobileMenu();
+    });
+
+    els.clearHistory.addEventListener('click', () => {
+      if(confirm('Clear all history?')) {
+        history = [];
+        localStorage.removeItem('ci_history_v3');
+        renderHistory();
+        els.newChat.click();
+      }
+    });
+
+    // Helper: Scroll
+    function scrollToBottom() {
+      els.container.scrollTop = els.container.scrollHeight;
+    }
+
+    // Helper: Copy
+    window.copyToClipboard = (btn) => {
+      const text = btn.closest('.glass-panel').querySelector('.ai-content').innerText;
+      navigator.clipboard.writeText(text);
+      const original = btn.innerHTML;
+      btn.innerHTML = `<span class="text-emerald-400">Copied!</span>`;
+      setTimeout(() => btn.innerHTML = original, 2000);
+    };
+
+    // Mobile Menu
+    function toggleMobileMenu() {
+      const isClosed = els.sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        els.sidebar.classList.remove('-translate-x-full');
+        els.mobileOverlay.classList.remove('hidden');
+      } else {
+        els.sidebar.classList.add('-translate-x-full');
+        els.mobileOverlay.classList.add('hidden');
+      }
+    }
+    els.mobileBtn.addEventListener('click', toggleMobileMenu);
+    els.mobileOverlay.addEventListener('click', toggleMobileMenu);
+
+    // Suggestion Buttons
+    document.querySelectorAll('.suggestion-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.querySelector('.font-medium').textContent;
+        els.prompt.value = text;
+        els.send.disabled = false;
+        els.send.classList.add('enabled:bg-cyan-600');
+        triggerSend();
+      });
+    });
+
+    // Init
+    renderHistory();
+
+  </script>
+</body>
+</html>

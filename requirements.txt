@@ -1,0 +1,13 @@
+flask
+gunicorn
+sentence-transformers>=2.2.2
+faiss-cpu
+numpy
+scikit-learn
+tqdm
+pdfplumber
+beautifulsoup4
+requests
+nltk
+python-dotenv
+werkzeug

@@ -1,0 +1,36 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+env/
+intelligence/
+
+# Environment variables
+.env
+
+# Vector store + metadata
+storage/
+*.pkl
+*.faiss
+*.index
+*.bin
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build / cache files
+build/
+dist/
+.cache/
+
+# Editor configs
+.vscode/
+.idea/
